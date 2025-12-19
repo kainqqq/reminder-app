@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { RemindersList } from './reminders-list/reminders-list';
+
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RemindersList],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

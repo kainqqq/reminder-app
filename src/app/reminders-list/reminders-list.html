@@ -1,0 +1,21 @@
+<h2>Список напоминаний</h2>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <th>Статус</th>
+        <th>Краткое описание</th>
+        <th>Дата и время создания</th>
+        <th>Дата и время выполнения</th>
+    </thead>
+    <tbody>
+        <tr *ngFor="let reminder of reminders">
+            <td>{{ reminder.status.name }}</td>
+            <td>{{ reminder.shortDescription }}</td>
+            <td>{{ reminder.creationDate | date:'short' }}</td>
+            <td>{{ reminder.completionDate | date:'short' }}</td>
+        </tr>
+    </tbody>
+
+
+
+</table>

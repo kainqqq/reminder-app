@@ -27,5 +27,16 @@ export class ReminderService {
       new Date('2025-05-23T24:00:00'),
       statuses[1]
     )
-  ]
+  ];
+
+  constructor(){}
+
+  getAllReminders(): Reminder[] {
+    return [...this.reminders];
+  }
+
+  getReminderById(id: number): Reminder | undefined {
+    return this.reminders.find(reminder => reminder.id === id)
+  }
+
 }
