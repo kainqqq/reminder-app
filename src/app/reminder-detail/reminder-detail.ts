@@ -133,7 +133,7 @@ export class ReminderDetail implements OnInit{
     const formValue = this.reminderForm.value;
   
   if (this.isNewReminder) {
-    // Для нового напоминания
+    //для нового напоминания
     this.reminderService.createReminder({
       shortDescription: formValue.shortDescription,
       fullDescription: formValue.fullDescription,
@@ -144,7 +144,7 @@ export class ReminderDetail implements OnInit{
     
     this.router.navigate(['/reminders']);
   } else {
-    // Для существующего напоминания
+
     const updatedReminder = new Reminder(
       this.reminder!.id,
       formValue.shortDescription,
@@ -157,7 +157,6 @@ export class ReminderDetail implements OnInit{
     this.reminderService.updateReminder(updatedReminder);
     this.reminder = updatedReminder;
     
-    // Выходим из режима редактирования
     this.isEditMode = false;
     this.reminderForm.disable();
     this.reminderForm.get('creationDate')?.disable();
@@ -165,8 +164,6 @@ export class ReminderDetail implements OnInit{
 }
 
   //вспомогательные методы для даты
-
-  //форматирование Date в строку
   formatDateForInput(date: Date): string {
     const d = new Date(date);
     const year = d.getFullYear();
