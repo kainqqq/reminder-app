@@ -1,0 +1,114 @@
+<div class="container mt-4">
+    <h2 class="mb-4">Создание нового напоминания</h2>
+    
+    <form [formGroup]="reminderForm" (ngSubmit)="createReminder()">
+      <!-- Первая строка: три колонки -->
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header bg-light">
+              <strong>Дата и время создания</strong>
+            </div>
+            <div class="card-body">
+              <input type="datetime-local" class="form-control" formControlName="creationDateTime">
+              <div *ngIf="reminderForm.get('creationDateTime')?.invalid && reminderForm.get('creationDateTime')?.touched" 
+                   class="text-danger small mt-1">
+                Дата создания обязательна
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header bg-light">
+              <strong>Дата и время выполнения</strong>
+            </div>
+            <div class="card-body">
+              <input type="datetime-local" class="form-control" formControlName="dueDateTime">
+              <div *ngIf="reminderForm.get('dueDateTime')?.invalid && reminderForm.get('dueDateTime')?.touched" 
+                   class="text-danger small mt-1">
+                Дата выполнения обязательна
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header bg-light">
+              <strong>Статус</strong>
+            </div>
+            <div class="card-body">
+              <select class="form-select" formControlName="status">
+                <option *ngFor="let status of statuses" [ngValue]="status">
+                  {{ status.name }}
+                </option>
+              </select>
+              <div *ngIf="reminderForm.get('status')?.invalid && reminderForm.get('status')?.touched" 
+                   class="text-danger small mt-1">
+                Выберите статус
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Вторая строка: краткое описание на всю ширину -->
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header bg-light">
+              <strong>Краткое описание</strong>
+            </div>
+            <div class="card-body">
+              <input type="text" class="form-control" formControlName="shortDescription" 
+                     placeholder="Введите краткое описание...">
+              <div *ngIf="reminderForm.get('shortDescription')?.invalid && reminderForm.get('shortDescription')?.touched" 
+                   class="text-danger small mt-1">
+                <span *ngIf="reminderForm.get('shortDescription')?.errors?.['required']">
+                  Краткое описание обязательно
+                </span>
+                <span *ngIf="reminderForm.get('shortDescription')?.errors?.['maxlength']">
+                  Максимальная длина - 100 символов
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Третья строка: полное описание -->
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header bg-light">
+              <strong>Полное описание</strong>
+            </div>
+            <div class="card-body">
+              <textarea class="form-control" rows="4" formControlName="fullDescription" 
+                        placeholder="Введите полное описание..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Кнопки управления -->
+      <div class="row">
+        <div class="col-12 d-flex justify-content-between">
+          <div>
+            <button type="button" class="btn btn-secondary" (click)="cancel()">
+              ← Отмена
+            </button>
+          </div>
+          
+          <div>
+            <button type="submit" class="btn btn-success" 
+                    [disabled]="reminderForm.invalid">
+              Создать напоминание
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>

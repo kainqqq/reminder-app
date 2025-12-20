@@ -1,4 +1,10 @@
-<h2>Список напоминаний</h2>
+
+<div>
+    <h2>Список напоминаний</h2>
+    <a [routerLink]="['/reminder/new']">
+        + Добавить напоминание
+    </a>
+</div>
 
 <table class="table table-striped table-hover">
     <thead>
@@ -10,7 +16,7 @@
     <tbody>
 
 
-        <tr *ngFor="let reminder of reminders"
+        <tr *ngFor="let reminder of reminders; trackBy: trackByReminderId"
             (dblclick)="onDoubleClick(reminder)"
             style="cursor: pointer"
         >

@@ -1,88 +1,151 @@
-<div *ngIf="reminder; else notFound">
-    <h2>Детали напоминания</h2>
+<!-- src/app/reminder-detail/reminder-detail.component.html -->
+<div class="container mt-4" *ngIf="!isNewReminder && reminder || isNewReminder; else notFound">
+  <h2 class="mb-4">{{ isNewReminder ? 'Создание нового напоминания' : 'Детали напоминания' }}</h2>
+  
+  <form [formGroup]="reminderForm" (ngSubmit)="saveReminder()">
+    <!-- Первая строка: три колонки -->
     <div class="row mb-3">
-        <div class="col-md-4">
-          <div class="card">
-            <div class="card-header bg-light">
-              <strong>Дата и время создания</strong>
-            </div>
-            <div class="card-body">
-              {{ reminder.creationDate | date:'short' }}
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header bg-light">
+            <strong>Дата и время создания</strong>
+          </div>
+          <div class="card-body">
+            <input type="datetime-local" class="form-control" formControlName="creationDateTime">
+            <div *ngIf="reminderForm.get('creationDateTime')?.invalid && reminderForm.get('creationDateTime')?.touched" 
+                 class="text-danger small mt-1">
+              Дата создания обязательна
             </div>
           </div>
         </div>
-        
-        <div class="col-md-4">
-          <div class="card">
-            <div class="card-header bg-light">
-              <strong>Дата и время выполнения</strong>
-            </div>
-            <div class="card-body">
-              {{ reminder.completionDate | date:'short' }}
+      </div>
+      
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header bg-light">
+            <strong>Дата и время выполнения</strong>
+          </div>
+          <div class="card-body">
+            <input type="datetime-local" class="form-control" formControlName="dueDateTime">
+            <div *ngIf="reminderForm.get('dueDateTime')?.invalid && reminderForm.get('dueDateTime')?.touched" 
+                 class="text-danger small mt-1">
+              Дата выполнения обязательна
             </div>
           </div>
         </div>
-        
-        <div class="col-md-4">
-          <div class="card">
-            <div class="card-header bg-light">
-              <strong>Статус</strong>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header bg-light">
+            <strong>Статус</strong>
+          </div>
+          <div class="card-body">
+            <select class="form-select" formControlName="status">
+              <option *ngFor="let status of statuses" [ngValue]="status">
+                {{ status.name }}
+              </option>
+            </select>
+            <div *ngIf="reminderForm.get('status')?.invalid && reminderForm.get('status')?.touched" 
+                 class="text-danger small mt-1">
+              Выберите статус
             </div>
-            <div class="card-body">
-              <span class="badge" [ngClass]="getStatusBadgeClass(reminder.status.name)">
-                {{ reminder.status.name }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вторая строка: краткое описание на всю ширину -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-light">
+            <strong>Краткое описание</strong>
+          </div>
+          <div class="card-body">
+            <input type="text" class="form-control" formControlName="shortDescription" 
+                   placeholder="Введите краткое описание...">
+            <div *ngIf="reminderForm.get('shortDescription')?.invalid && reminderForm.get('shortDescription')?.touched" 
+                 class="text-danger small mt-1">
+              <span *ngIf="reminderForm.get('shortDescription')?.errors?.['required']">
+                Краткое описание обязательно
+              </span>
+              <span *ngIf="reminderForm.get('shortDescription')?.errors?.['maxlength']">
+                Максимальная длина - 100 символов
               </span>
             </div>
           </div>
         </div>
       </div>
-    
-      <!-- Вторая строка: краткое описание на всю ширину -->
-      <div class="row mb-3">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header bg-light">
-              <strong>Краткое описание</strong>
-            </div>
-            <div class="card-body">
-              {{ reminder.shortDescription }}
-            </div>
+    </div>
+
+    <!-- Третья строка: полное описание -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-light">
+            <strong>Полное описание</strong>
           </div>
-        </div>
-      </div>
-    
-      <!-- Третья строка: полное описание -->
-      <div class="row mb-3">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header bg-light">
-              <strong>Полное описание</strong>
-            </div>
-            <div class="card-body">
-              <p class="card-text">{{ reminder.fullDescription }}</p>
-            </div>
+          <div class="card-body">
+            <textarea class="form-control" rows="4" formControlName="fullDescription" 
+                      placeholder="Введите полное описание..."></textarea>
           </div>
-        </div>
-      </div>
-    
-      <!-- Кнопка "Назад" -->
-      <div class="row">
-        <div class="col-12">
-          <button class="btn btn-secondary" (click)="goBack()">
-            ← Назад к списку
-          </button>
         </div>
       </div>
     </div>
-    
-    <!-- Блок, который показывается если напоминание не найдено -->
-    <ng-template #notFound>
-      <div class="container mt-4">
-        <div class="alert alert-warning" role="alert">
-          Напоминание не найдено!
+
+    <!-- Кнопки управления -->
+    <div class="row">
+      <div class="col-12 d-flex justify-content-between">
+        <div>
+          <button type="button" class="btn btn-secondary" (click)="goBack()">
+            ← Назад к списку
+          </button>
         </div>
-        <button class="btn btn-secondary" (click)="goBack()">
-          ← Назад к списку
-        </button>
+        
+        <div>
+          <!-- Для существующего напоминания: кнопки Редактировать/Сохранить -->
+          <div *ngIf="!isNewReminder">
+            <button *ngIf="!isEditMode" type="button" class="btn btn-primary" 
+                    (click)="toggleEditMode()">
+              Редактировать
+            </button>
+            
+            <div *ngIf="isEditMode" class="btn-group">
+              <button type="button" class="btn btn-success" 
+                      (click)="saveReminder()" 
+                      [disabled]="reminderForm.invalid">
+                Сохранить
+              </button>
+              <button type="button" class="btn btn-warning" 
+                      (click)="toggleEditMode()">
+                Отмена
+              </button>
+            </div>
+          </div>
+          
+          <!-- Для нового напоминания: только кнопка Сохранить -->
+          <div *ngIf="isNewReminder">
+            <button type="button" class="btn btn-success" 
+                    (click)="saveReminder()" 
+                    [disabled]="reminderForm.invalid">
+              Создать напоминание
+            </button>
+          </div>
+        </div>
       </div>
-    </ng-template>
+    </div>
+  </form>
+</div>
+
+<!-- Блок, который показывается если напоминание не найдено -->
+<ng-template #notFound>
+  <div class="container mt-4">
+    <div class="alert alert-warning" role="alert">
+      Напоминание не найдено!
+    </div>
+    <button class="btn btn-secondary" (click)="goBack()">
+      ← Назад к списку
+    </button>
+  </div>
+</ng-template>

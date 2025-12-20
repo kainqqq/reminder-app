@@ -11,4 +11,16 @@ export class Reminder {
         public status: Status
     ) {}
 
+    clone(): Reminder {
+        return new Reminder(
+          this.id,
+          this.shortDescription,
+          this.fullDescription,
+          new Date(this.creationDate),
+          new Date(this.completionDate),
+          { ...this.status } // поверхностная копия статуса
+        );
+      }
+
+
 }
