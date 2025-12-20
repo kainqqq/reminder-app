@@ -32,7 +32,7 @@ export class ReminderService {
   constructor(){}
 
   getAllReminders(): Reminder[] {
-    return [...this.reminders];
+    return this.reminders;
   }
 
   getReminderById(id: number): Reminder | undefined {

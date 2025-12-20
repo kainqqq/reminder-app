@@ -8,7 +8,12 @@
         <th>Дата и время выполнения</th>
     </thead>
     <tbody>
-        <tr *ngFor="let reminder of reminders">
+
+
+        <tr *ngFor="let reminder of reminders"
+            (dblclick)="onDoubleClick(reminder)"
+            style="cursor: pointer"
+        >
             <td>{{ reminder.status.name }}</td>
             <td>{{ reminder.shortDescription }}</td>
             <td>{{ reminder.creationDate | date:'short' }}</td>
