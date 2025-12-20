@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterOutlet, RouterModule],
+  imports: [RouterModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

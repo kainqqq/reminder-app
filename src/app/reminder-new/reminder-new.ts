@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Status } from '../models/status.model';
@@ -6,6 +6,7 @@ import { Reminder } from '../models/reminder.model';
 import { ReminderService } from '../services/reminder.service';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Subscription, take } from 'rxjs';
 
 @Component({
   selector: 'app-reminder-new',
@@ -13,17 +14,18 @@ import { CommonModule } from '@angular/common';
   templateUrl: './reminder-new.html',
   styleUrl: './reminder-new.css',
 })
-export class ReminderNew implements OnInit {
+export class ReminderNew implements OnInit, OnDestroy {
   reminderForm: FormGroup;
-  statuses: Status[] = [];
+  statuses: Status[] = []; // Изменили на обычный массив
   isSubmitted = false;
+  isLoading = false;
+  private subscription: Subscription = new Subscription();
 
   constructor(
     private fb: FormBuilder,
     private reminderService: ReminderService,
     private router: Router
   ) {
-    // Инициализируем форму с валидацией
     this.reminderForm = this.fb.group({
       shortDescription: ['', [Validators.required, Validators.maxLength(100)]],
       fullDescription: [''],
@@ -34,8 +36,43 @@ export class ReminderNew implements OnInit {
   }
 
   ngOnInit(): void {
-    this.statuses = this.reminderService.getAllStatuses();
-    this.initializeForm();
+    this.loadStatuses();
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  // Загружаем статусы
+  private loadStatuses(): void {
+    this.isLoading = true;
+    
+    this.subscription.add(
+      this.reminderService.getAllStatuses()
+        .pipe(take(1))
+        .subscribe({
+          next: (statuses) => {
+            console.log('Statuses loaded in ReminderNew:', statuses);
+            this.statuses = statuses;
+            this.initializeForm();
+            this.isLoading = false;
+          },
+          error: (error) => {
+            console.error('Error loading statuses in ReminderNew:', error);
+            // Fallback статусы
+            this.statuses = [
+              new Status('Новый'),
+              new Status('Запланирован'),
+              new Status('Исполнен'),
+              new Status('Просрочен')
+            ];
+            this.initializeForm();
+            this.isLoading = false;
+          }
+        })
+    );
   }
 
   // Инициализация формы значениями по умолчанию
@@ -44,12 +81,15 @@ export class ReminderNew implements OnInit {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     
+    // Убедимся, что статусы загружены
+    const defaultStatus = this.statuses.length > 0 ? this.statuses[0] : new Status('Новый');
+    
     this.reminderForm.patchValue({
       shortDescription: '',
       fullDescription: '',
       creationDateTime: this.formatDateForInput(now),
       dueDateTime: this.formatDateForInput(tomorrow),
-      status: this.statuses[0] // Статус "Новый" по умолчанию
+      status: defaultStatus
     });
   }
 
@@ -83,18 +123,44 @@ export class ReminderNew implements OnInit {
     }
 
     const formValue = this.reminderForm.value;
+    console.log('Form values for new reminder:', formValue);
     
-    // Создаем новое напоминание
-    this.reminderService.createReminder({
-      shortDescription: formValue.shortDescription,
-      fullDescription: formValue.fullDescription,
-      creationDateTime: this.parseDateFromInput(formValue.creationDateTime),
-      dueDateTime: this.parseDateFromInput(formValue.dueDateTime),
-      status: formValue.status
+    // Маппинг статуса на ID
+    const statusIdMap: { [key: string]: number } = {
+      'Новый': 1,
+      'Запланирован': 2,
+      'Исполнен': 3,
+      'Просрочен': 4
+    };
+    
+    const statusName = formValue.status.name || formValue.status;
+    const statusId = statusIdMap[statusName] || 1;
+    
+    const reminderData = {
+      short_description: formValue.shortDescription,
+      full_description: formValue.fullDescription || '',
+      creation_date: this.parseDateFromInput(formValue.creationDateTime).toISOString(),
+      due_date: this.parseDateFromInput(formValue.dueDateTime).toISOString(),
+      status_id: statusId
+    };
+    
+    console.log('Sending to server:', reminderData);
+    
+    this.isLoading = true;
+    
+    this.reminderService.createReminder(reminderData).subscribe({
+      next: (response) => {
+        console.log('Reminder created successfully:', response);
+        this.isLoading = false;
+        alert('Напоминание успешно создано!');
+        this.router.navigate(['/reminders']);
+      },
+      error: (error) => {
+        console.error('Error creating reminder:', error);
+        this.isLoading = false;
+        alert(`Ошибка при создании напоминания: ${error.message}`);
+      }
     });
-
-    // Переходим к списку напоминаний
-    this.router.navigate(['/reminders']);
   }
 
   // Отмена и возврат к списку

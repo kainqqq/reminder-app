@@ -1,10 +1,13 @@
 <div class="text-center">
-    <h1>Добро пожаловать в приложение "Напоминания"</h1>
-    <p>Управляйте вашими задачами и напоминаниями</p>
-    <a [routerLink]="['/reminders']">
-      Перейти к списку напоминаний
+  <h1>Добро пожаловать в приложение "Напоминания"</h1>
+  <p>Управляйте вашими задачами и напоминаниями</p>
+  
+  <div class="mt-4">
+    <a routerLink="/reminders" class="btn btn-primary btn-lg me-3">
+      📋 Перейти к списку напоминаний
     </a>
-    <a routerLink="/reminders/new" class="btn btn-success btn-lg">
-        ➕ Создать новое напоминание
+    <a routerLink="/reminder/new" class="btn btn-success btn-lg">
+      ➕ Создать новое напоминание
     </a>
   </div>
+</div>

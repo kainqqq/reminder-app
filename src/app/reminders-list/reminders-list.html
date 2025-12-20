@@ -1,32 +1,39 @@
-
 <div>
-    <h2>Список напоминаний</h2>
-    <a [routerLink]="['/reminder/new']">
+    <a routerLink="/reminder/new" class="btn btn-primary">
         + Добавить напоминание
-    </a>
+      </a>
 </div>
 
 <table class="table table-striped table-hover">
     <thead>
-        <th>Статус</th>
-        <th>Краткое описание</th>
-        <th>Дата и время создания</th>
-        <th>Дата и время выполнения</th>
+        <tr>
+            <th>Статус</th>
+            <th>Краткое описание</th>
+            <th>Дата и время создания</th>
+            <th>Дата и время выполнения</th>
+        </tr>
     </thead>
     <tbody>
-
-
         <tr *ngFor="let reminder of reminders; trackBy: trackByReminderId"
             (dblclick)="onDoubleClick(reminder)"
             style="cursor: pointer"
+            class="reminder-row"
         >
-            <td>{{ reminder.status.name }}</td>
+            <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(reminder.status.name)">
+                    {{ reminder.status.name }}
+                </span>
+            </td>
             <td>{{ reminder.shortDescription }}</td>
-            <td>{{ reminder.creationDate | date:'short' }}</td>
-            <td>{{ reminder.completionDate | date:'short' }}</td>
+            <td>{{ reminder.creationDate | date:'dd.MM.yyyy HH:mm' }}</td>
+            <td>{{ reminder.completionDate | date:'dd.MM.yyyy HH:mm' }}</td>
+        </tr>
+        
+        <!-- Сообщение, если нет напоминаний -->
+        <tr *ngIf="reminders.length === 0">
+            <td colspan="4" class="text-center text-muted py-4">
+                Нет напоминаний. Создайте первое!
+            </td>
         </tr>
     </tbody>
-
-
-
 </table>
