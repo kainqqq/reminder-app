@@ -8,7 +8,7 @@ import { ReminderNew } from './reminder-new/reminder-new';
 
 
 export const routes: Routes = [
-    { path: '', component: Home},
+    { path: '', component: RemindersList},
     { path: 'reminders', component: RemindersList},
     //{ path: 'reminder/new', component: ReminderNew },
     { path: 'reminder/new', component: ReminderNew },
