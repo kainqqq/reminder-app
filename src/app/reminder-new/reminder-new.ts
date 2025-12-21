@@ -16,7 +16,7 @@ import { Subscription, take } from 'rxjs';
 })
 export class ReminderNew implements OnInit, OnDestroy {
   reminderForm: FormGroup;
-  statuses: Status[] = []; // Изменили на обычный массив
+  statuses: Status[] = [];
   isSubmitted = false;
   isLoading = false;
   private subscription: Subscription = new Subscription();
@@ -45,7 +45,6 @@ export class ReminderNew implements OnInit, OnDestroy {
     }
   }
 
-  // Загружаем статусы
   private loadStatuses(): void {
     this.isLoading = true;
     
@@ -75,13 +74,12 @@ export class ReminderNew implements OnInit, OnDestroy {
     );
   }
 
-  // Инициализация формы значениями по умолчанию
+
   initializeForm(): void {
     const now = new Date();
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     
-    // Убедимся, что статусы загружены
     const defaultStatus = this.statuses.length > 0 ? this.statuses[0] : new Status('Новый');
     
     this.reminderForm.patchValue({
@@ -93,7 +91,7 @@ export class ReminderNew implements OnInit, OnDestroy {
     });
   }
 
-  // Форматирование Date в строку для input[type="datetime-local"]
+  //форматирование Date в строку для input[type="datetime-local"]
   formatDateForInput(date: Date): string {
     const d = new Date(date);
     const year = d.getFullYear();
@@ -104,17 +102,14 @@ export class ReminderNew implements OnInit, OnDestroy {
     return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
 
-  // Парсинг строки из input в Date
   parseDateFromInput(dateString: string): Date {
     return new Date(dateString);
   }
 
-  // Создание нового напоминания
   createReminder(): void {
     this.isSubmitted = true;
     
     if (this.reminderForm.invalid) {
-      // Помечаем все поля как "touched" для отображения ошибок
       Object.keys(this.reminderForm.controls).forEach(key => {
         const control = this.reminderForm.get(key);
         control?.markAsTouched();
@@ -125,7 +120,6 @@ export class ReminderNew implements OnInit, OnDestroy {
     const formValue = this.reminderForm.value;
     console.log('Form values for new reminder:', formValue);
     
-    // Маппинг статуса на ID
     const statusIdMap: { [key: string]: number } = {
       'Новый': 1,
       'Запланирован': 2,
@@ -163,7 +157,6 @@ export class ReminderNew implements OnInit, OnDestroy {
     });
   }
 
-  // Отмена и возврат к списку
   cancel(): void {
     this.router.navigate(['/reminders']);
   }

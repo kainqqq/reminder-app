@@ -11,7 +11,6 @@ class CustomRouteReuseStrategy implements RouteReuseStrategy {
   shouldAttach(route: any): boolean { return false; }
   retrieve(route: any): any { return null; }
   shouldReuseRoute(future: any, curr: any): boolean {
-    // Не переиспользовать маршруты при изменении параметров
     return future.routeConfig === curr.routeConfig && 
            JSON.stringify(future.params) === JSON.stringify(curr.params);
   }

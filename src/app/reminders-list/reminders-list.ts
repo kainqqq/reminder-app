@@ -26,7 +26,6 @@ export class RemindersList implements OnInit, OnDestroy {
   ngOnInit(): void {
     console.log('📋 RemindersList ngOnInit');
     
-    // Подписываемся на обновления данных
     this.subscription.add(
       this.reminderService.reminders$.subscribe({
         next: (reminders) => {
@@ -39,7 +38,6 @@ export class RemindersList implements OnInit, OnDestroy {
       })
     );
     
-    // Принудительно загружаем данные
     this.loadReminders();
   }
 
@@ -47,13 +45,11 @@ export class RemindersList implements OnInit, OnDestroy {
     console.log('📥 Loading reminders in component');
     this.isLoading = true;
     
-    // Просто подписываемся на сервис, он сам загрузит данные
     setTimeout(() => {
       this.isLoading = false;
     }, 1000);
   }
 
-  // Метод для badge статусов
   getStatusBadgeClass(statusName: string): string {
     switch(statusName) {
       case 'Новый':

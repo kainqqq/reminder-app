@@ -1,7 +1,6 @@
 <div class="container mt-4">
   <h2 class="mb-4">Создание нового напоминания</h2>
   
-  <!-- Индикатор загрузки -->
   <div *ngIf="isLoading" class="text-center my-4">
     <div class="spinner-border" role="status">
       <span class="visually-hidden">Загрузка...</span>
@@ -10,7 +9,6 @@
   </div>
   
   <form *ngIf="!isLoading" [formGroup]="reminderForm" (ngSubmit)="createReminder()">
-    <!-- Первая строка: три колонки -->
     <div class="row mb-3">
       <div class="col-md-4">
         <div class="card">
@@ -48,7 +46,6 @@
             <strong>Статус</strong>
           </div>
           <div class="card-body">
-            <!-- Используем statuses (массив), а не statuses$ | async -->
             <select class="form-select" formControlName="status">
               <option *ngIf="statuses.length === 0" value="" disabled>Загрузка статусов...</option>
               <option *ngFor="let status of statuses" [ngValue]="status">
@@ -64,7 +61,6 @@
       </div>
     </div>
 
-    <!-- Вторая строка: краткое описание на всю ширину -->
     <div class="row mb-3">
       <div class="col-12">
         <div class="card">
@@ -88,7 +84,6 @@
       </div>
     </div>
 
-    <!-- Третья строка: полное описание -->
     <div class="row mb-3">
       <div class="col-12">
         <div class="card">
@@ -103,7 +98,6 @@
       </div>
     </div>
 
-    <!-- Кнопки управления -->
     <div class="row">
       <div class="col-12 d-flex justify-content-between">
         <div>

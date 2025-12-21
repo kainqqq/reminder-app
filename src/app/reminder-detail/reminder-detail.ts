@@ -44,12 +44,8 @@ export class ReminderDetail implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    console.log('🔍 ReminderDetail ngOnInit');
-    
-    // 1. Сначала загружаем статусы
     this.loadStatuses();
     
-    // 2. Затем отслеживаем изменения параметров маршрута
     this.route.paramMap
       .pipe(takeUntil(this.destroy$))
       .subscribe((params: ParamMap) => {
@@ -64,62 +60,49 @@ export class ReminderDetail implements OnInit, OnDestroy {
   }
 
   private handleRouteParams(params: ParamMap): void {
-    // Сбрасываем состояние при изменении параметров
     this.resetState();
     
     const idParam = params.get('id');
-    console.log('📌 Route param changed:', idParam);
     
     if (idParam === 'new') {
-      console.log('🆕 Creating new reminder');
       this.isNewReminder = true;
       this.isEditMode = true;
       this.initializeFormForNewReminder();
     } else if (idParam) {
       const id = Number(idParam);
       if (isNaN(id)) {
-        console.error('❌ Invalid ID:', idParam);
         this.router.navigate(['/reminders']);
         return;
       }
-      console.log(`🔍 Loading reminder ID: ${id}`);
       this.loadReminder(id);
     } else {
-      console.error('❌ No ID parameter');
       this.router.navigate(['/reminders']);
     }
   }
 
   private resetState(): void {
-    console.log('🔄 Resetting component state');
     this.reminder = null;
     this.isNewReminder = false;
     this.isEditMode = false;
     this.isLoading = false;
     this.errorMessage = '';
     
-    // Сбрасываем форму
     this.reminderForm.reset();
   }
 
   private loadStatuses(): void {
-    console.log('📥 Loading statuses...');
     
     this.reminderService.getAllStatuses()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (statuses) => {
-          console.log('✅ Statuses loaded:', statuses);
           this.statuses = statuses;
           
-          // Если это создание нового, инициализируем форму
           if (this.isNewReminder) {
             this.initializeFormForNewReminder();
           }
         },
         error: (error) => {
-          console.error('❌ Error loading statuses:', error);
-          // Fallback статусы
           this.statuses = [
             new Status('Новый'),
             new Status('Запланирован'),
@@ -131,7 +114,6 @@ export class ReminderDetail implements OnInit, OnDestroy {
   }
 
   loadReminder(id: number): void {
-    console.log(`📥 Loading reminder ${id}...`);
     this.isLoading = true;
     this.errorMessage = '';
     
@@ -139,13 +121,11 @@ export class ReminderDetail implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (foundReminder) => {
-          console.log('✅ Reminder loaded:', foundReminder);
           this.isLoading = false;
           this.reminder = foundReminder;
           this.patchFormWithReminderData();
         },
         error: (error) => {
-          console.error(`❌ Error loading reminder ${id}:`, error);
           this.isLoading = false;
           this.errorMessage = `Не удалось загрузить напоминание: ${error.message}`;
           
@@ -157,14 +137,11 @@ export class ReminderDetail implements OnInit, OnDestroy {
   }
 
   initializeFormForNewReminder(): void {
-    console.log('🆕 Initializing form for new reminder');
     const now = new Date();
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     
-    // Ждем загрузки статусов
     if (this.statuses.length === 0) {
-      console.log('⏳ Waiting for statuses to load...');
       return;
     }
     
@@ -176,18 +153,15 @@ export class ReminderDetail implements OnInit, OnDestroy {
       status: this.statuses[0] || new Status('Новый')
     });
     
-    console.log('✅ Form initialized for new reminder');
   }
 
   patchFormWithReminderData(): void {
     if (!this.reminder) {
-      console.error('❌ No reminder to patch form with');
       return;
     }
     
     console.log('📝 Patching form with reminder data:', this.reminder);
     
-    // Находим соответствующий статус в массиве
     const statusObj = this.statuses.find(s => s.name === this.reminder!.status.name) || this.reminder.status;
     
     this.reminderForm.patchValue({
@@ -199,7 +173,6 @@ export class ReminderDetail implements OnInit, OnDestroy {
     });
     
     this.reminderForm.disable();
-    console.log('✅ Form patched successfully');
   }
 
   toggleEditMode(): void {
@@ -217,10 +190,8 @@ export class ReminderDetail implements OnInit, OnDestroy {
   }
 
   saveReminder(): void {
-    console.log('💾 Saving reminder...');
     
     if (this.reminderForm.invalid) {
-      console.warn('❌ Form is invalid');
       Object.keys(this.reminderForm.controls).forEach(key => {
         const control = this.reminderForm.get(key);
         control?.markAsTouched();
@@ -229,9 +200,7 @@ export class ReminderDetail implements OnInit, OnDestroy {
     }
 
     const formValue = this.reminderForm.value;
-    console.log('📋 Form values:', formValue);
     
-    // Маппинг статуса на ID
     const statusIdMap: { [key: string]: number } = {
       'Новый': 1,
       'Запланирован': 2,
@@ -242,10 +211,8 @@ export class ReminderDetail implements OnInit, OnDestroy {
     const statusName = formValue.status.name || formValue.status;
     const statusId = statusIdMap[statusName] || 1;
     
-    console.log(`🔧 Status mapping: "${statusName}" -> ${statusId}`);
 
     if (this.isNewReminder) {
-      console.log('🆕 Creating new reminder on server');
       
       const reminderData = {
         short_description: formValue.shortDescription,
@@ -261,17 +228,14 @@ export class ReminderDetail implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response) => {
-            console.log('✅ Reminder created:', response);
             alert('Напоминание успешно создано!');
             this.router.navigate(['/reminders']);
           },
           error: (error) => {
-            console.error('❌ Error creating reminder:', error);
             alert(`Ошибка создания напоминания: ${error.message}`);
           }
         });
     } else {
-      console.log(`✏️ Updating reminder ${this.reminder?.id}`);
       
       const reminderData: any = {
         short_description: formValue.shortDescription,
@@ -286,10 +250,8 @@ export class ReminderDetail implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response) => {
-            console.log('✅ Reminder updated:', response);
             alert('Напоминание успешно обновлено!');
             
-            // Обновляем локальные данные
             if (this.reminder) {
               this.reminder.shortDescription = formValue.shortDescription;
               this.reminder.fullDescription = formValue.fullDescription || '';
@@ -301,14 +263,12 @@ export class ReminderDetail implements OnInit, OnDestroy {
             this.reminderForm.disable();
           },
           error: (error) => {
-            console.error('❌ Error updating reminder:', error);
             alert(`Ошибка обновления напоминания: ${error.message}`);
           }
         });
     }
   }
 
-  // Вспомогательные методы для даты
   formatDateForInput(date: Date): string {
     const d = new Date(date);
     const year = d.getFullYear();
@@ -324,7 +284,6 @@ export class ReminderDetail implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    console.log('🔙 Going back to reminders list');
     this.router.navigate(['/reminders']);
   }
 

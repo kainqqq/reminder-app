@@ -29,7 +29,6 @@
             <td>{{ reminder.completionDate | date:'dd.MM.yyyy HH:mm' }}</td>
         </tr>
         
-        <!-- Сообщение, если нет напоминаний -->
         <tr *ngIf="reminders.length === 0">
             <td colspan="4" class="text-center text-muted py-4">
                 Нет напоминаний. Создайте первое!
